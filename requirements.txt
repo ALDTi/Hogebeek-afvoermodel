@@ -1,12 +1,12 @@
-streamlit>=1.36
-pandas>=2.2
-numpy>=1.26
+streamlit
+pandas
+numpy
 
-geopandas>=0.14
-rasterio>=1.3
+geopandas
+rasterio
 
-pywaterinfo>=1.0
+pywaterinfo
 
-shapely>=2.0
-fiona>=1.9
-pyproj>=3.6
+shapely
+fiona
+pyproj
