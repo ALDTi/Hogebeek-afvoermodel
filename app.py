@@ -1140,28 +1140,32 @@ def run_model(
 
             pixel_area = L**2
             t_max = float(np.nanmax(accumulated_travel_time[valid]))
-            bins = np.arange(0.0, t_max + T, T)
-            lags = len(bins) - 1
-
-            dims = accumulated_travel_time.shape
-            iso_masks = np.zeros((lags, dims[0], dims[1]), dtype=bool)
-
-            for l in range(lags):
-                t_start, t_end = bins[l], bins[l + 1]
-                mask = (accumulated_travel_time >= t_start) & (
-                    accumulated_travel_time < t_end
-                )
-                iso_masks[l] = mask
+            # Beperk lengte van de unit-respons om geheugen te sparen
+            bins_full = np.arange(0.0, t_max + T, T)
+            max_lags = 200  # eventueel lager/hoger zetten
+            if len(bins_full) - 1 > max_lags:
+                lags = max_lags
+                bins = np.linspace(0.0, t_max, lags + 1)
+            else:
+                bins = bins_full
+                lags = len(bins) - 1
 
             PU_current = np.zeros((lags, 1), dtype=float)
             mm_to_m = 1e-3
 
             for lag in range(lags):
-                mask = iso_masks[lag]
+                t_start, t_end = bins[lag], bins[lag + 1]
+                mask = (accumulated_travel_time >= t_start) & (
+                    accumulated_travel_time < t_end
+                )
+                if not np.any(mask):
+                    continue
+
                 iso_vol = effective_Q[mask].sum() + (
                     effective_rainfall[mask] * mm_to_m * pixel_area
                 ).sum()
                 PU_current[lag, 0] = iso_vol
+
 
             if timestep == 1 or cid not in PUs:
                 PUs[cid] = PU_current
