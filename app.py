@@ -19,6 +19,59 @@ except ImportError:
     HAS_WATERINFO = False
 
 
+
+# ============================================================
+# Station ts_id's
+# ============================================================
+
+# Keuzelijst stations (Waterinfo ts_id -> stationnaam)
+STATIONS = [
+    (60834042, "Zarren_P"),
+    (60912042, "Ieper_P"),
+    (60916042, "Sint-Joris_P"),
+    (60920042, "De Panne_P"),
+    (60924042, "Poperinge_P"),
+    (60928042, "Oostkamp_P"),
+    (60932042, "Klemskerke_P"),
+    (60936042, "Dudzele_P"),
+    (60940042, "Vinderhoute_P"),
+    (60944042, "Boekhoute_P"),
+    (60948042, "Stekene_P"),
+    (60952042, "Ertvelde_P"),
+    (60956042, "Melsele_P"),
+    (60960042, "Massemen_P"),
+    (60964042, "Wilrijk_P"),
+    (60968042, "Waregem_P"),
+    (60972042, "Geluwe_P"),
+    (60976042, "Roeselare_P"),
+    (60980042, "Maarke-Kerkem_P"),
+    (60984042, "Zingem_P"),
+    (60988042, "Liedekerke_P"),
+    (60992042, "Moerbeke_P"),
+    (60996042, "Denderbelle_P"),
+    (61000042, "St-Pieters-Leeuw_P"),
+    (61004042, "Korbeek-Dijle_P"),
+    (61008042, "Bonheiden_P"),
+    (61012042, "Rotselaar_P"),
+    (61016042, "Heverlee_P"),
+    (61020042, "Nossegem_P"),
+    (61024042, "Niel-bij-St.-Truiden_P"),
+    (61028042, "Lummen_P"),
+    (61032042, "Houthalen_P"),
+    (61036042, "Runkelen_P"),
+    (61040042, "Tienen_P"),
+    (61044042, "Tessenderlo_P"),
+    (61048042, "Beverst_P"),
+    (61052042, "Herentals_P"),
+    (61056042, "Vosselaar_P"),
+    (61060042, "Overpelt_P"),
+    (61064042, "Loenhout_P"),
+    (61068042, "Kanne_P"),
+    (61072042, "Neeroeteren_P"),
+    (86110042, "Lembeek_P"),
+]
+
+
 # ============================================================
 # Streamlit config
 # ============================================================
@@ -253,11 +306,25 @@ with st.sidebar:
         st.error("`pywaterinfo` is niet geïnstalleerd. Installeer met `pip install pywaterinfo`.")
         timestep_minutes = 60
     else:
-        ts_id = st.text_input(
-            "Waterinfo ts_id (neerslag)",
-            value="210400042",
-            help="ts_id van de neerslagreeks op waterinfo.be",
+        # Toon labels in dropdown, maar bewaar echte ts_id apart
+        station_labels = [f"{name} ({sid})" for sid, name in STATIONS]
+        
+        # Default: wat je nu als value gebruikte ("210400042") zit niet in je lijst,
+        # dus kiezen we een veilige default (eerste item). Je kan dit aanpassen.
+        default_index = 0
+        
+        selected_label = st.selectbox(
+            "Station (neerslagreeks)",
+            options=station_labels,
+            index=default_index,
+            help="Kies het station; de juiste Waterinfo ts_id wordt automatisch gebruikt.",
         )
+        
+        # Haal ts_id uit het gekozen label (alles tussen haakjes)
+        selected_id = selected_label.split("(")[-1].rstrip(")")
+        ts_id = str(selected_id)
+
+        
         start_date = st.text_input("Begindatum (JJJJ-MM-DD)", value="2025-10-03")
         end_date = st.text_input("Einddatum (JJJJ-MM-DD)", value="2025-10-06")
         timestep_minutes = st.number_input(
